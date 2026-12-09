@@ -1,15 +1,8 @@
 ﻿using Polynomial;
 
-string latex = "5x^{-1.2}-x^{3}";
+string latex = "35x^{-7}+83.5x^{2}-10+7x^{-1.55}-20x^{23}";
 
 PolyEquation poly = Utility.LatexConvertor(latex);
-//new(
-//new(1, 7),
-//new(-58, 3),
-//new(10, 1),
-//new(-9),
-//new(15, -3)
-//);
 
 Console.WriteLine(latex + " = " + poly);
 

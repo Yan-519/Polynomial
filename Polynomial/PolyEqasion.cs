@@ -92,11 +92,10 @@ namespace Polynomial
         }
 
         // No change
-        public readonly List<DeterministicPoint> GetDeterministicPoints(bool canBeNegative)
+        public readonly List<DeterministicPoint> GetDeterministicPoints(PolyEquation derivativePoly, bool canBeNegative)
         {
             List<DeterministicPoint> points = [];
 
-            PolyEquation derivativePoly = Derivative();
             PolyEquation secondDerivativePoly = derivativePoly.Derivative();
 
             HashSet<double> criticalPoints = derivativePoly.Sol(canBeNegative);
@@ -201,6 +200,16 @@ namespace Polynomial
         // No change possible
         private HashSet<double> Sol(bool canBeNegative)
         {
+            if (elements.Count == 0)
+                return [];
+            else if ((elements.Count == 1 || elements.Count == 2 || elements.Count == 3) &&
+                elements.All(e => double.IsInteger(e.Exponent)))
+            {
+                int degree = (int)elements.Max(e => e.Exponent);
+                if (degree <= 2)
+                    return SolSimple(degree, canBeNegative);
+            }
+
             double minExponent = elements.Min(e => e.Exponent);
             if (minExponent < 0)
             {
@@ -208,12 +217,7 @@ namespace Polynomial
                 normalizedRoots.Remove(0);
                 return normalizedRoots;
             }
-
-            double degree = elements.Max(e => e.Exponent);
-            if (degree <= 2 && double.IsInteger(degree))
-                return SolSimple((int)degree, canBeNegative);
-
-            if (0 < minExponent)
+            else if (0 < minExponent)
             {
                 HashSet<double> normalizedRoots = Normalize(minExponent).Sol(canBeNegative);
                 normalizedRoots.Add(0);
@@ -222,7 +226,7 @@ namespace Polynomial
 
             PolyEquation derivativePoly = Derivative();
 
-            List<DeterministicPoint> deterministicPoints = GetDeterministicPoints(true).OrderBy(p => p.X).ToList();
+            List<DeterministicPoint> deterministicPoints = GetDeterministicPoints(derivativePoly, canBeNegative).OrderBy(p => p.X).ToList();
 
             if (deterministicPoints.Count == 0)
                 return [FindRootNewton(0)];
@@ -236,7 +240,7 @@ namespace Polynomial
 
             if (canBeNegative || 0 < first.X)
             {
-                if (Math.Sign(derivativePoly.Evaluate(first.X - 0.1)) * Math.Sign(first.Y) > 0)
+                if (Math.Sign(derivativePoly.Evaluate(first.X - EPSILON)) * Math.Sign(first.Y) > 0)
                 {
                     double res = FindRootInDetraction(first.X, true);
                     if (!double.IsNaN(res))
@@ -267,7 +271,7 @@ namespace Polynomial
             if (!canBeNegative)
                 X = Math.Max(0, X);
 
-            if (Math.Sign(derivativePoly.Evaluate(last.X + 0.1)) * Math.Sign(last.Y) < 0)
+            if (Math.Sign(derivativePoly.Evaluate(last.X + EPSILON)) * Math.Sign(last.Y) < 0)
             {
                 double res = FindRootInDetraction(last.X, false);
                 if (!double.IsNaN(res))
