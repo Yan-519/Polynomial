@@ -1,4 +1,5 @@
 ﻿using Polynomial;
+using Polynomial.Simple;
 
 string latex = "35x^{-7}+83.5x^{2}-10+7x^{-1.55}-20x^{23}";
 

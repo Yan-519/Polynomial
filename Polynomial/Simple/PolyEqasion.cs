@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace Polynomial
+namespace Polynomial.Simple
 {
     public struct PolyEquation : IMathematicalElement<PolyEquation>,
         IAdditionOperators<PolyEquation, PolynomialElement, PolyEquation>, ISubtractionOperators<PolyEquation, PolynomialElement, PolyEquation>,

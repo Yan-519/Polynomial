@@ -1,5 +1,5 @@
 ﻿using System.Numerics;
-namespace Polynomial
+namespace Polynomial.Simple
 {
     public record struct PolynomialElement(double Coefficient, double Exponent) : IMathematicalElement<PolynomialElement>,
         IMultiplyOperators<PolynomialElement, PolynomialElement, PolynomialElement>, IDivisionOperators<PolynomialElement, PolynomialElement, PolynomialElement>
